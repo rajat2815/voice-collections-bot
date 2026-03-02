@@ -61,6 +61,12 @@ The architecture is designed for "Integration-First" deployment:
 
 ## 6. Demo Execution
 
+### 📁 GitHub Repository
+[https://github.com/rajat2815/voice-collections-bot](https://github.com/rajat2815/voice-collections-bot)
+
+### 🎥 Demo Video
+[Watch Demo on Loom](YOUR_LOOM_LINK_HERE)
+
 ### How to Run
 1. **Interactive Demo (Real AI)**: `npm run interactive` 
    - *This uses real Gemini logic to process your typed responses dynamically.*
