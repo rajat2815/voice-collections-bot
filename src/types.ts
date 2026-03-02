@@ -1,3 +1,6 @@
+// All shared types and interfaces used across the bot
+
+// What the borrower is trying to say
 export type Intent =
   | 'PromiseToPay'
   | 'WillPayLater'
@@ -11,6 +14,7 @@ export type Intent =
   | 'Verification'
   | 'Information';
 
+// Final result of a call session
 export type Outcome =
   | 'PTP_CAPTURED'
   | 'CALLBACK_SCHEDULED'
@@ -21,6 +25,7 @@ export type Outcome =
   | 'NO_RESPONSE'
   | 'IN_PROGRESS';
 
+// Structured JSON the bot produces at the end of every call
 export interface CallStructuredOutput {
   intent: Intent | string;
   commitment_date?: string;
@@ -31,6 +36,7 @@ export interface CallStructuredOutput {
   confidence_score: number;
 }
 
+// Borrower info fetched from CRM before the call
 export interface BorrowerData {
   id: string;
   name: string;
@@ -41,6 +47,7 @@ export interface BorrowerData {
   daysPastDue: number;
 }
 
+// Live state of a call — conversation history + current outcome
 export interface CallState {
   borrower: BorrowerData;
   turns: { role: 'bot' | 'user'; text: string }[];

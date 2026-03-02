@@ -76,4 +76,3 @@ The architecture is designed for "Integration-First" deployment:
    - *Telephony bridge via Twilio (See walkthrough.md).*
 
 ---
-**Candidate Note**: This solution prioritizes **Clean Architecture** (separating logic from transport) and **Compliance** (polite, non-aggressive negotiation), making it ready for scaling in a regulated NBFC environment.

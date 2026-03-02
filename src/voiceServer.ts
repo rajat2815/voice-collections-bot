@@ -1,3 +1,6 @@
+// Fastify server that handles Twilio voice webhooks for the collections bot
+// Run with: npm run server
+
 import Fastify from 'fastify';
 import formbody from '@fastify/formbody';
 import twilio from 'twilio';
@@ -13,55 +16,45 @@ fastify.register(formbody);
 const crm = new MockCrmService();
 const VoiceResponse = twilio.twiml.VoiceResponse;
 
-// Session map to persist state between turns (Real apps would use Redis)
+// In-memory session store (swap with Redis for production)
 const sessions = new Map<string, VoiceBotStateMachine>();
 
-/**
- * Handle incoming calls or outbound call webhooks from Twilio
- */
+// Called by Twilio when a call first connects — starts the bot session
 fastify.post('/voice', async (request, reply) => {
-    console.log(`>>> Incoming Call Request: ${JSON.stringify(request.body)}`);
     const twiml = new VoiceResponse();
-
-    // In a real scenario, we would look up the borrower by phone number (request.body['From'])
-    const borrower = await crm.getBorrowerData('1');
+    const borrower = await crm.getBorrowerData('1'); // TODO: look up by 'From' number
 
     if (!borrower) {
-        twiml.say("Sorry, we couldn't find your records. Goodbye.");
+        twiml.say("We couldn't find your account. Please call us back during business hours.");
         twiml.hangup();
         return reply.type('text/xml').send(twiml.toString());
     }
 
     const bot = new VoiceBotStateMachine(borrower);
-    const initialGreeting = `Hello, am I speaking with ${borrower.name}? This is Inya Collections regarding your overdue payment of ₹${borrower.amountDue}.`;
+    const greeting = `Hello, am I speaking with ${borrower.name}? This is Inya Collections regarding your overdue payment of ₹${borrower.amountDue}.`;
 
-    bot.addTurn('bot', initialGreeting);
+    bot.addTurn('bot', greeting);
 
-    // Store session
     const callSid = (request.body as any).CallSid;
     if (callSid) sessions.set(callSid, bot);
 
-    twiml.say(initialGreeting);
-
-    // Capture user response using Twilio <Gather>
+    twiml.say(greeting);
     twiml.gather({
         input: ['speech'],
         action: '/respond',
         method: 'POST',
         language: 'en-IN',
-        speechTimeout: 'auto'
+        speechTimeout: 'auto',
     });
 
     return reply.type('text/xml').send(twiml.toString());
 });
 
-/**
- * Handle user responses collected by <Gather>
- */
+// Called by Twilio each time the borrower finishes speaking
 fastify.post('/respond', async (request, reply) => {
-    console.log(`>>> Incoming Respond Request: ${JSON.stringify(request.body)}`);
     const twiml = new VoiceResponse();
-    const speechResult = (request.body as any).SpeechResult;
+    const body = request.body as any;
+    const speechResult: string | undefined = body.SpeechResult;
 
     if (!speechResult) {
         twiml.say("I didn't catch that. Could you please repeat?");
@@ -69,41 +62,40 @@ fastify.post('/respond', async (request, reply) => {
         return reply.type('text/xml').send(twiml.toString());
     }
 
-    const callSid = (request.body as any).CallSid;
+    const callSid: string = body.CallSid;
     let bot = sessions.get(callSid);
 
+    // Reinitialise session if missing (e.g. after server restart)
     if (!bot) {
-        // Fallback if session missed (re-init)
         const borrower = await crm.getBorrowerData('1');
         bot = new VoiceBotStateMachine(borrower!);
         sessions.set(callSid, bot);
     }
 
-    // Process turn with Gemini
-    const botResponse = await bot.processTurn(speechResult);
-    twiml.say(botResponse);
+    const botReply = await bot.processTurn(speechResult);
+    twiml.say(botReply);
 
-    // Continue gathering if call is still active
     if (bot.getState().isCallActive) {
         twiml.gather({
             input: ['speech'],
             action: '/respond',
             method: 'POST',
             language: 'en-IN',
-            speechTimeout: 'auto'
+            speechTimeout: 'auto',
         });
     } else {
+        sessions.delete(callSid);
         twiml.hangup();
     }
 
     return reply.type('text/xml').send(twiml.toString());
 });
 
-const start = async () => {
+const start = async (): Promise<void> => {
     try {
         const port = Number(process.env.PORT) || 3000;
         await fastify.listen({ port, host: '0.0.0.0' });
-        console.log(`Server is running at http://localhost:${port}`);
+        console.log(`✅ Server running at http://localhost:${port}`);
     } catch (err) {
         fastify.log.error(err);
         process.exit(1);
