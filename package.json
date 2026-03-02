@@ -1,0 +1,31 @@
+{
+  "name": "voice-collections-bot",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "simulate": "tsx src/simulateCall.ts",
+    "interactive": "tsx src/interactiveDemo.ts",
+    "server": "tsx src/voiceServer.ts",
+    "tunnel": "npx ngrok http 3000",
+    "serveo": "ssh -R 80:localhost:3000 serveo.net",
+    "call": "tsx src/makeOutboundCall.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@types/node": "^25.3.1",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@fastify/formbody": "^8.0.2",
+    "@google/generative-ai": "^0.24.1",
+    "dotenv": "^17.3.1",
+    "fastify": "^5.7.4",
+    "twilio": "^5.12.2"
+  }
+}
