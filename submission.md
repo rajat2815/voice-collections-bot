@@ -65,7 +65,7 @@ The architecture is designed for "Integration-First" deployment:
 [https://github.com/rajat2815/voice-collections-bot](https://github.com/rajat2815/voice-collections-bot)
 
 ### 🎥 Demo Video
-[Watch Demo on Loom](YOUR_LOOM_LINK_HERE)
+[Watch Demo on Loom](https://www.loom.com/share/0fe1c1c191e04735a5710c94bf6ec92a)
 
 ### How to Run
 1. **Interactive Demo (Real AI)**: `npm run interactive` 
